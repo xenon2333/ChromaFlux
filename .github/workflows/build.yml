@@ -32,7 +32,7 @@ jobs:
             mingw-w64-ucrt-x86_64-curl
 
       - name: Configure
-        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release
+        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXE_LINKER_FLAGS="-s -Wl,--gc-sections"
 
       - name: Build
         run: cmake --build build/ci
