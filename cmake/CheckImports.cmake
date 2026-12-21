@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.24)
+set(system_dlls advapi32.dll avrt.dll bcrypt.dll comctl32.dll comdlg32.dll d2d1.dll dwmapi.dll dwrite.dll
+    gdi32.dll imm32.dll kernel32.dll ntdll.dll ole32.dll rpcrt4.dll shcore.dll
+    shell32.dll shlwapi.dll user32.dll uxtheme.dll version.dll)
+execute_process(COMMAND "${OBJDUMP}" -p "${EXE}" OUTPUT_VARIABLE pe COMMAND_ERROR_IS_FATAL ANY)
+string(REGEX MATCHALL "DLL Name: [^\r\n]+" imports "${pe}")
+if(NOT imports)
+  message(FATAL_ERROR "No PE imports found in ${EXE}")
+endif()
+foreach(entry IN LISTS imports)
+  string(REPLACE "DLL Name: " "" name "${entry}")
+  string(TOLOWER "${name}" name)
+  if(NOT name MATCHES "^(api-ms-win-|ext-ms-win-)" AND NOT name IN_LIST system_dlls)
+    message(FATAL_ERROR "External runtime dependency: ${name}")
+  endif()
+endforeach()
+file(SIZE "${EXE}" bytes)
+message(STATUS "Verified Windows imports for ${EXE} (${bytes} bytes)")

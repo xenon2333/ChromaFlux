@@ -1,0 +1,11 @@
+EXPORTS
+    mpv_create
+    mpv_terminate_destroy
+    mpv_initialize
+    mpv_set_option_string
+    mpv_set_property_string
+    mpv_get_property_string
+    mpv_free
+    mpv_command
+    mpv_wait_event
+    mpv_error_string
