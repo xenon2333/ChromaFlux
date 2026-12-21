@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  push:
+    branches: [alpha, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: msys2 {0}
+
+jobs:
+  build:
+    name: MinGW-w64 UCRT64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # MSYS2 UCRT64 toolchain; CMakeLists fetches the pinned mpv/nlohmann headers with curl.
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: false
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-curl
+
+      - name: Configure
+        run: cmake -S . -B build/ci -G Ninja -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build/ci
+
+      - name: Test
+        run: ctest --test-dir build/ci --output-on-failure
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ChromaFlux-ucrt64
+          path: build/ci/ChromaFlux.exe
+          if-no-files-found: error
