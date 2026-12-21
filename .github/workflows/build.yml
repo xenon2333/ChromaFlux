@@ -1,13 +1,12 @@
-name: Build
+name: Release
 
 on:
   push:
-    branches: [alpha, main]
-  pull_request:
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 defaults:
   run:
@@ -46,3 +45,11 @@ jobs:
           name: ChromaFlux-ucrt64
           path: build/ci/ChromaFlux.exe
           if-no-files-found: error
+
+      - name: Publish pre-release
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create $env:TAG build/ci/ChromaFlux.exe --title $env:TAG --generate-notes --prerelease
