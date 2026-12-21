@@ -18,7 +18,7 @@ jobs:
     name: MinGW-w64 UCRT64
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       # MSYS2 UCRT64 toolchain; CMakeLists fetches the pinned mpv/nlohmann headers with curl.
       - uses: msys2/setup-msys2@v2
@@ -41,7 +41,7 @@ jobs:
         run: ctest --test-dir build/ci --output-on-failure
 
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ChromaFlux-ucrt64
           path: build/ci/ChromaFlux.exe
